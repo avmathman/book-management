@@ -4,13 +4,16 @@ import com.book.management.application.exception.ItemNotFoundException;
 import com.book.management.application.mapper.BookMapper;
 import com.book.management.application.model.BookModel;
 import com.book.management.domain.book.BookEntity;
+import com.book.management.infrastructure.constants.BookConstants;
 import com.book.management.infrastructure.repository.BookRepository;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class BookServiceImpl implements BookService {
 
@@ -19,8 +22,7 @@ public class BookServiceImpl implements BookService {
 
     public BookServiceImpl(
             BookRepository repository,
-            BookMapper bookMapper
-    ) {
+            BookMapper bookMapper) {
         this.repository = repository;
         this.mapper = bookMapper;
     }
@@ -66,9 +68,10 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    @Cacheable("books")
+    @Cacheable(value = BookConstants.BOOK_LIST_CACHE, key = "'BooksListCache'")
     public List<BookModel> getAllBooks() {
-        return mapper.entitiesToModels(repository.findAll());
+        log.info("Get All Books - called");
+        return List.copyOf(mapper.entitiesToModels(repository.findAll()));
     }
 
     @Override
